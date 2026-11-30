@@ -62,5 +62,12 @@ services:
       analytics-db-setup:
         condition: service_completed_successfully
 
+  grafana-auth:
+    environment:
+      UKNO_URL: http://backend:5000
+    depends_on:
+      backend:
+        condition: service_healthy
+
 volumes:
   postgres-data:

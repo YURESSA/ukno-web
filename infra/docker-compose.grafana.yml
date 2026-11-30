@@ -5,10 +5,18 @@ services:
     image: grafana/grafana:13.2.4
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:8080"
     environment:
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD}
+      GF_SERVER_HTTP_ADDR: 127.0.0.1
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_PROXY_ENABLED: "true"
+      GF_AUTH_PROXY_HEADER_NAME: X-UKNO-User
+      GF_AUTH_PROXY_WHITELIST: 127.0.0.1
+      GF_AUTH_PROXY_ENABLE_LOGIN_TOKEN: "false"
       GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_AUTO_ASSIGN_ORG_ROLE: Viewer
       GF_AUTH_ANONYMOUS_ENABLED: "false"
       GF_EXPLORE_ENABLED: "false"
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/ukno-analytics.json
@@ -26,6 +34,36 @@ services:
       timeout: 3s
       retries: 20
       start_period: 15s
+
+  grafana-proxy:
+    image: nginx:alpine
+    restart: unless-stopped
+    network_mode: service:grafana
+    volumes:
+      - ./grafana/auth/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      grafana:
+        condition: service_healthy
+        restart: true
+      grafana-auth:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/login"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  grafana-auth:
+    build: ./grafana/auth
+    restart: unless-stopped
+    environment:
+      UKNO_URL: ${GRAFANA_UKNO_URL:-https://5buro.ru}
+      COOKIE_SECURE: ${GRAFANA_COOKIE_SECURE:-false}
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/login', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
 volumes:
   grafana-data:
