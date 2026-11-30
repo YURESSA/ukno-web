@@ -1,0 +1,217 @@
+{
+  "uid": "ukno-analytics",
+  "title": "Бизнес-аналитика UKNO",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "timezone": "Asia/Yekaterinburg",
+  "tags": [
+    "UKNO"
+  ],
+  "time": {
+    "from": "now-30d/d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Мероприятия и сессии",
+      "description": "Мероприятия считаются один раз за каждый день, на который у них назначена хотя бы одна сессия.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ukno-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 40,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ukno-postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT day AS \"time\", sessions AS \"Сессии\", events AS \"Мероприятия\"\nFROM ukno_analytics.daily_sessions\nWHERE day >= date_trunc('day', $__timeFrom()::timestamptz, 'Asia/Yekaterinburg') AND day < $__timeTo()::timestamptz\nORDER BY day"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Брони и забронированные места",
+      "description": "По дню создания брони. Отмены показаны по текущему статусу брони. Места суммируются по действующим броням.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ukno-postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 40,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ukno-postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT day AS \"time\", reservations AS \"Действующие брони\", cancelled AS \"Отменённые брони\", participants AS \"Места\"\nFROM ukno_analytics.daily_reservations\nWHERE day >= date_trunc('day', $__timeFrom()::timestamptz, 'Asia/Yekaterinburg') AND day < $__timeTo()::timestamptz\nORDER BY day"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Проходы по билетам",
+      "description": "Число участников, допущенных по билетам, по дню фактического прохода.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ukno-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 40,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ukno-postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT day AS \"time\", admitted AS \"Участники\"\nFROM ukno_analytics.daily_admissions\nWHERE day >= date_trunc('day', $__timeFrom()::timestamptz, 'Asia/Yekaterinburg') AND day < $__timeTo()::timestamptz\nORDER BY day"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Заказы мерча по статусам",
+      "description": "Число заказов по дню оформления и текущему статусу.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "ukno-postgres"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 40,
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "ukno-postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT day AS \"time\", orders AS \"Заказы\", status\nFROM ukno_analytics.daily_merch_orders\nWHERE day >= date_trunc('day', $__timeFrom()::timestamptz, 'Asia/Yekaterinburg') AND day < $__timeTo()::timestamptz\nORDER BY day, status"
+        }
+      ]
+    }
+  ]
+}

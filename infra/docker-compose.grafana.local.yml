@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:14
+    environment:
+      POSTGRES_DB: ukno
+      POSTGRES_USER: ukno_local
+      POSTGRES_PASSWORD: ukno_local
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ukno_local", "-d", "ukno"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:${ANALYTICS_BACKEND_PORT:-5001}:5000"
+    environment:
+      USE_POSTGRES: "True"
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ukno
+      POSTGRES_USER: ukno_local
+      POSTGRES_PASSWORD: ukno_local
+      PRODUCTION: "False"
+      STORAGE_BACKEND: local
+      SECRET_KEY: local-analytics-only
+      JWT_SECRET_KEY: local-analytics-only
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 5000), 2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  analytics-db-setup:
+    image: postgres:14
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ukno
+      PGUSER: ukno_local
+      PGPASSWORD: ukno_local
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:?Set GRAFANA_DB_PASSWORD}
+    command: ["psql", "-X", "-v", "app_timezone=UTC", "-v", "local_setup=1", "-f", "/analytics/setup.sql"]
+    volumes:
+      - ./grafana/postgres:/analytics:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  grafana:
+    environment:
+      GRAFANA_DB_HOST: postgres:5432
+      GRAFANA_DB_NAME: ukno
+      GRAFANA_DB_SSL_MODE: disable
+    depends_on:
+      analytics-db-setup:
+        condition: service_completed_successfully
+
+volumes:
+  postgres-data:
