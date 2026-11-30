@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход в Grafana · Аналитика UKNO</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      color: #f4f6fa;
+      background: #101217;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      place-items: center;
+      padding: clamp(1rem, 4vw, 3rem);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      width: min(100%, 58rem);
+      border: 1px solid #333945;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      background: #181b22;
+      box-shadow: 0 1.5rem 5rem #06070b80;
+    }
+
+    .brand {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4rem;
+      min-width: 0;
+      padding: clamp(1.75rem, 4vw, 3.5rem);
+      isolation: isolate;
+      overflow: hidden;
+      border-right: 1px solid #333945;
+      background:
+        radial-gradient(ellipse at 84% 83%, #612c25 0%, transparent 67%),
+        linear-gradient(135deg, #232731, #181b22 60%);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 680;
+      letter-spacing: -.015em;
+    }
+
+    .brand-mark {
+      display: grid;
+      flex: 0 0 2.25rem;
+      width: 2.25rem;
+      height: 2.25rem;
+      place-items: center;
+      border: 1px solid #b56e43;
+      border-radius: .6rem;
+      background: #392923;
+    }
+
+    .brand-mark::before {
+      width: .24rem;
+      height: .85rem;
+      border-radius: .125rem;
+      background: #ffab67;
+      box-shadow: -.39rem .2rem #ffab67, .39rem -.2rem #ffab67;
+      content: "";
+    }
+
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-evenly;
+      gap: .6rem;
+      height: 15rem;
+      margin: 0 -.5rem;
+      padding: 1rem 1rem 0;
+      border-bottom: 1px solid #a2715a80;
+      background-image:
+        linear-gradient(to right, #ecc8b412 1px, transparent 1px),
+        linear-gradient(to top, #ecc8b430 1px, transparent 1px);
+      background-size: 25% 100%, 100% 25%;
+    }
+
+    .chart span {
+      width: 8%;
+      height: var(--height);
+      border: 1px solid #ffab6790;
+      border-bottom: 0;
+      border-radius: .32rem .32rem 0 0;
+      background: linear-gradient(to top, #f9823820, #ffa86485);
+    }
+
+    .login {
+      align-self: center;
+      min-width: 0;
+      padding: clamp(1.75rem, 5vw, 4rem);
+    }
+
+    h1 {
+      margin: 0 0 .65rem;
+      font-size: clamp(1.9rem, 4.5vw, 2.5rem);
+      line-height: 1.12;
+      letter-spacing: -.045em;
+    }
+
+    .hint {
+      margin: 0 0 1.75rem;
+      color: #b6bfcd;
+      font-size: .95rem;
+      line-height: 1.5;
+    }
+
+    form, label { display: grid; }
+    form { gap: 1rem; }
+    label { gap: .45rem; font-size: .9rem; font-weight: 600; }
+
+    input, button {
+      width: 100%;
+      min-height: 2.85rem;
+      padding: .65rem .8rem;
+      border: 1px solid #555e6d;
+      border-radius: .55rem;
+      font: inherit;
+    }
+
+    input {
+      color: #f4f6fa;
+      background: #101217;
+      font-weight: 400;
+    }
+
+    input:hover { border-color: #8993a3; }
+    :focus-visible { outline: 2px solid #ffac70; outline-offset: 3px; }
+
+    button {
+      margin-top: .25rem;
+      border-color: transparent;
+      color: #22170e;
+      background: linear-gradient(110deg, #ffae63, #ff8d57);
+      font-weight: 720;
+      cursor: pointer;
+    }
+
+    button:hover { background: #ffb476; }
+    button:active { background: #ff9663; }
+
+    [role=alert] {
+      margin: 0 0 1rem;
+      padding: .75rem .85rem;
+      border: 1px solid #a35450;
+      border-radius: .55rem;
+      color: #ffd6d1;
+      background: #3b2328;
+      font-size: .875rem;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 43rem) {
+      main { grid-template-columns: minmax(0, 1fr); max-width: 29rem; }
+      .brand { border-right: 0; border-bottom: 1px solid #333945; }
+      .chart { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main aria-labelledby="login-title">
+    <div class="brand">
+      <p class="brand-title"><span class="brand-mark" aria-hidden="true"></span>Аналитика UKNO</p>
+      <div class="chart" aria-hidden="true">
+        <span style="--height: 22%"></span>
+        <span style="--height: 35%"></span>
+        <span style="--height: 27%"></span>
+        <span style="--height: 51%"></span>
+        <span style="--height: 45%"></span>
+        <span style="--height: 65%"></span>
+        <span style="--height: 58%"></span>
+        <span style="--height: 86%"></span>
+      </div>
+    </div>
+    <section class="login" aria-labelledby="login-title">
+      <h1 id="login-title">Вход в Grafana</h1>
+      <p class="hint">Используй email и пароль администратора сайта UKNO.</p>
+      {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+      <form method="post" action="/login">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Email <input name="email" type="email" autocomplete="username" required></label>
+        <label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Войти</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
