@@ -108,7 +108,7 @@ S3_KEY_PREFIX=ukno
 
 ## 🐳 Docker Compose
 
-Для запуска Grafana с локальным PostgreSQL и подключения к рабочей базе см. [инструкцию по бизнес-аналитике](infra/grafana/README.md).
+Для запуска всего сайта с PostgreSQL и Grafana из корня используйте `docker compose up`. Первичная настройка пароля базы и адреса сервисов описаны в [инструкции по бизнес-аналитике](infra/grafana/README.md).
 
 Файл `infra/docker-compose.yml` предназначен для автономной локальной разработки и содержит два сервиса:
 

@@ -4,23 +4,32 @@
 
 ## Локальный запуск
 
-В ветке `main-dev` или рабочей ветке на её основе скопируйте шаблон из корня репозитория и заполните `GRAFANA_DB_PASSWORD`.
+В `main-dev` с интеграцией Grafana или в рабочей ветке на её основе один раз скопируйте шаблон из корня репозитория и заполните `GRAFANA_DB_PASSWORD`. Для корневого `compose.yaml` нужен Docker Compose 2.20.3 или новее.
 
 ```sh
 cp infra/grafana/.env.example .env.grafana.local
-docker compose --env-file .env.grafana.local -f infra/docker-compose.grafana.yml -f infra/docker-compose.grafana.local.yml up --build -d --wait
 ```
+
+Из корня репозитория запустите весь сайт, PostgreSQL и Grafana одной командой.
+
+```sh
+docker compose up
+```
+
+Сайт UKNO доступен на [порту 8080](http://127.0.0.1:8080/), API также доступен напрямую на порту `5000`. Для фонового запуска с ожиданием готовности сервисов используйте `docker compose up -d --wait`.
+
+Сервис `grafana-proxy` запускает общий Nginx для сайта и Grafana. При переходе с версии, где сайт обслуживал отдельный контейнер `website`, первый раз выполните `docker compose up --remove-orphans`. Compose удалит старый контейнер и освободит порт `8080`, сохранив тома PostgreSQL и Grafana.
 
 Откройте [дашборд](http://127.0.0.1:3000/d/ukno-analytics) и введите email и пароль администратора UKNO. После входа дашборд открывается сразу. Сессия Grafana действует до восьми часов. Сайт хранит свою сессию отдельно. В Grafana у администраторов UKNO есть права просмотра аналитики.
 
-Локальный Compose создаёт отдельную базу PostgreSQL, запускает Flask на порту `5001` и устанавливает представления после создания таблиц. Графики заполняются по мере появления данных в этой базе. Чтобы создать в ней локального администратора UKNO, используйте существующую команду приложения.
+Сайт и Grafana используют одну локальную PostgreSQL. Локальный Compose устанавливает представления после создания таблиц. Графики заполняются по мере появления данных в этой базе. Чтобы создать в ней локального администратора UKNO, используйте существующую команду приложения.
 
 ```sh
-docker compose --env-file .env.grafana.local -f infra/docker-compose.grafana.yml -f infra/docker-compose.grafana.local.yml exec backend python -m backend.core.scripts.create_superuser
+docker compose exec backend python -m backend.core.scripts.create_superuser
 ```
 
 ```sh
-docker compose --env-file .env.grafana.local -f infra/docker-compose.grafana.yml -f infra/docker-compose.grafana.local.yml down
+docker compose down
 ```
 
 Обычный режим разработки с SQLite описан в [основном README](../../readme.md).

@@ -18,7 +18,9 @@ services:
       context: ../backend
       dockerfile: Dockerfile
     ports:
-      - "127.0.0.1:${ANALYTICS_BACKEND_PORT:-5001}:5000"
+      - "127.0.0.1:${ANALYTICS_BACKEND_PORT:-5000}:5000"
+    volumes:
+      - ../media:/app/media
     environment:
       USE_POSTGRES: "True"
       POSTGRES_HOST: postgres
@@ -27,6 +29,7 @@ services:
       POSTGRES_PASSWORD: ukno_local
       PRODUCTION: "False"
       STORAGE_BACKEND: local
+      FRONTEND_URL: http://127.0.0.1:8080
       SECRET_KEY: local-analytics-only
       JWT_SECRET_KEY: local-analytics-only
     depends_on:

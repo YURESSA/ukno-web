@@ -1,0 +1,8 @@
+name: ukno-analytics
+
+include:
+  - path:
+      - ./infra/docker-compose.grafana.yml
+      - ./infra/docker-compose.grafana.local.yml
+      - ./infra/docker-compose.grafana.website.yml
+    env_file: ./.env.grafana.local

@@ -1,0 +1,21 @@
+services:
+  grafana:
+    # The shared Nginx listens on port 80 in Grafana's network namespace.
+    ports:
+      - "127.0.0.1:8080:80"
+
+  grafana-proxy:
+    image: ukno-analytics-website:latest
+    pull_policy: build
+    build:
+      context: ../frontend
+    volumes:
+      - ./nginx.local.conf:/etc/nginx/conf.d/site.conf:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+        restart: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO /dev/null http://127.0.0.1:8080/login && wget -qO /dev/null http://127.0.0.1/api/user/excursions
