@@ -1,0 +1,63 @@
+services:
+  backend:
+    environment:
+      UKNO_LOG_API_ERROR_REASON: "true"
+      GUNICORN_CMD_ARGS: >-
+        --capture-output --error-logfile /var/log/ukno/flask.log
+        --access-logfile /var/log/ukno/flask-access.log
+        --access-logformat '%(t)s %(m)s %(U)s %(s)s duration=%(L)ss'
+    volumes:
+      - telemetry-logs:/var/log/ukno
+
+  grafana-proxy:
+    volumes:
+      - ./grafana/observability/nginx.conf:/etc/nginx/conf.d/telemetry.conf:ro
+      - telemetry-logs:/var/log/ukno
+
+  grafana:
+    environment:
+      GF_PATHS_PROVISIONING: /etc/grafana/local-provisioning
+    volumes:
+      - ./grafana/provisioning/datasources/postgres.yml:/etc/grafana/local-provisioning/datasources/postgres.yml:ro
+      - ./grafana/provisioning/dashboards/ukno.yml:/etc/grafana/local-provisioning/dashboards/ukno.yml:ro
+      - ./grafana/observability/datasources.yml:/etc/grafana/local-provisioning/datasources/observability.yml:ro
+      - ./grafana/observability/dashboard-provider.yml:/etc/grafana/local-provisioning/dashboards/observability.yml:ro
+      - ./grafana/observability/dashboards:/etc/grafana/observability-dashboards:ro
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./grafana/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+  loki:
+    image: grafana/loki:3.7.11
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/ukno.yml"]
+    volumes:
+      - ./grafana/observability/loki.yml:/etc/loki/ukno.yml:ro
+      - loki-data:/loki
+
+  alloy:
+    image: grafana/alloy:v1.22.0
+    restart: unless-stopped
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./grafana/observability/config.alloy:/etc/alloy/config.alloy:ro
+      - telemetry-logs:/var/log/ukno:ro
+      - alloy-data:/var/lib/alloy/data
+
+volumes:
+  telemetry-logs:
+  prometheus-data:
+  loki-data:
+  alloy-data:

@@ -5,4 +5,5 @@ include:
       - ./infra/docker-compose.grafana.yml
       - ./infra/docker-compose.grafana.local.yml
       - ./infra/docker-compose.grafana.website.yml
+      - ./infra/docker-compose.observability.yml
     env_file: ./.env.grafana.local

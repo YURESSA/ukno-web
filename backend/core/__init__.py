@@ -1,5 +1,7 @@
+import json
 import logging
 import os
+import re
 from time import time
 
 import flask
@@ -56,6 +58,7 @@ def create_app(testing=False):
         app.config["JWT_SECRET_KEY"] = "test-secret"
 
     app.logger.setLevel(logging.INFO)
+    log_api_error_reason = os.environ.get("UKNO_LOG_API_ERROR_REASON") == "true"
     if os.environ.get("WERKZEUG_RUN_MAIN") == "true":
         log_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logs', 'app.log')
         os.makedirs(os.path.dirname(log_file), exist_ok=True)
@@ -79,10 +82,19 @@ def create_app(testing=False):
         duration = round((time() - flask.g.start_time) * 1000, 2)
 
         if response.status_code >= 400:
+            details = ""
+            if log_api_error_reason and flask.request.path.startswith("/api/"):
+                payload = response.get_json(silent=True)
+                if isinstance(payload, dict):
+                    message = next((payload[key].strip() for key in ("message", "msg", "error", "detail")
+                                    if isinstance(payload.get(key), str) and payload[key].strip()), "")
+                    if message:
+                        reason = re.sub(r"https?://[^\s]+", "[URL]", message.splitlines()[0], flags=re.IGNORECASE)
+                        details = " message=" + json.dumps(reason[:500], ensure_ascii=False)
             app.logger.error(
                 f"{flask.request.remote_addr} {flask.request.method} {flask.request.path} "
                 f"{response.status_code} {duration}ms "
-                f"UA:{flask.request.headers.get('User-Agent')}"
+                f"UA:{flask.request.headers.get('User-Agent')}{details}"
             )
 
         return response

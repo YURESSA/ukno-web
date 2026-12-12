@@ -1,0 +1,77 @@
+loki.source.file "nginx_access" {
+  targets = [{ __path__ = "/var/log/ukno/nginx-access.jsonl", service = "nginx", stream = "access" }]
+  forward_to = [loki.process.nginx_access.receiver]
+  file_match {
+    enabled = true
+    sync_period = "3s"
+  }
+}
+
+loki.process "nginx_access" {
+  forward_to = [loki.write.local.receiver]
+
+  stage.json {
+    expressions = {
+      timestamp = "timestamp",
+      surface = "surface",
+      status_class = "status_class",
+      duration_seconds = "duration_seconds",
+    }
+  }
+
+  stage.timestamp {
+    source = "timestamp"
+    format = "RFC3339"
+  }
+
+  stage.labels {
+    values = { surface = "surface", status_class = "status_class" }
+  }
+
+  stage.label_drop {
+    values = ["filename"]
+  }
+
+  stage.match {
+    selector = "{surface=\"api\"}"
+
+    stage.metrics {
+      metric.counter {
+        name = "http_requests_total"
+        prefix = "ukno_api_"
+        description = "Number of API responses observed by the website proxy."
+        match_all = true
+        action = "inc"
+        max_idle_duration = "24h"
+      }
+
+      metric.histogram {
+        name = "http_request_duration_seconds"
+        prefix = "ukno_api_"
+        description = "API request duration in seconds observed by the website proxy."
+        source = "duration_seconds"
+        buckets = [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]
+        max_idle_duration = "24h"
+      }
+    }
+  }
+}
+
+loki.source.file "app_logs" {
+  targets = [
+    { __path__ = "/var/log/ukno/nginx-error.log", service = "nginx", stream = "error" },
+    { __path__ = "/var/log/ukno/flask.log", service = "flask", stream = "application" },
+    { __path__ = "/var/log/ukno/flask-access.log", service = "flask", stream = "access" },
+  ]
+  forward_to = [loki.write.local.receiver]
+  file_match {
+    enabled = true
+    sync_period = "3s"
+  }
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
