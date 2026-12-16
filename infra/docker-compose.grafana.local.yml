@@ -58,6 +58,7 @@ services:
 
   grafana:
     environment:
+      GF_USERS_DEFAULT_LANGUAGE: ru-RU
       GRAFANA_DB_HOST: postgres:5432
       GRAFANA_DB_NAME: ukno
       GRAFANA_DB_SSL_MODE: disable
