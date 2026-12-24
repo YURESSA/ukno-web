@@ -1,7 +1,7 @@
 <template>
   <div class="not-found-wrapper">
     <div class="not-found-img">
-      <img src="/NotFound.png" alt="">
+      <img src="/NotFound.webp" alt="">
     </div>
     <h2>404</h2>
     <h4>{{ description }}</h4>

@@ -1,6 +1,6 @@
 <template>
   <div class="welcom-wrapper page--margin">
-    <div class="welcom-img"></div>
+    <img class="welcom-img" src="/img/welcom.webp" fetchpriority="high" alt="">
     <h1 class="text-orange">Молодежное бюро <span v-if="$isMobile()">5 этаж</span></h1>
     <p class="text-grey">Культурно-образовательный центр, где <br>
       история встречает современность, а творчество  <br>
@@ -65,10 +65,7 @@ p{
   width: 80%;
   height: 475px;
   border-radius: 48px;
-  background-image: url('/img/welcom.png');
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center;
+  object-fit: cover;
   z-index: 10;
   /* max-width: 1035px; */
 }
@@ -87,9 +84,7 @@ p{
     width: 100%;
     height: 232px;
     border-radius: 12px;
-    background-size: cover;
-    background-position: center bottom;
-    background-repeat: no-repeat;
+    object-position: center bottom;
   }
   .welcom-wrapper{
     margin-top: 36px!important;

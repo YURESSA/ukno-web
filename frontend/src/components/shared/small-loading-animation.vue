@@ -39,7 +39,7 @@
   content: '';
   width: 170px;
   height: 170px;
-  background-image: url('/loading/mill.svg');
+  background-image: url('/loading/mill.webp');
   position: absolute;
   background-repeat: no-repeat;
 }
@@ -57,7 +57,7 @@
   content: '';
   width: 170px;
   height: 170px;
-  background-image: url('/loading/blades.svg');
+  background-image: url('/loading/blades.webp');
   position: absolute;
   top: -50px;
   left: -3px;

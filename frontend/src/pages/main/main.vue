@@ -73,7 +73,9 @@
   </div>
   <Contact class="page-wrapper">
     <iframe
-    src="https://yandex.ru/map-widget/v1/?um=constructor%3A467ac6eb77e4af971eecb9575ed4f0203a9875b769906a7e184a781db5718a65&amp;source=constructor"
+    ref="mapFrame"
+    :src="mapVisible ? mapUrl : undefined"
+    title="Как добраться"
     width="100%"
     height="462"
     frameborder="0"
@@ -83,7 +85,7 @@
 </template>
 
 <script setup>
-import { onMounted, watch, computed  } from 'vue';
+import { onMounted, onUnmounted, ref, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useDataStore } from '@/stores/counter';
 import Welcome from './components/welcome-block.vue';
@@ -96,6 +98,27 @@ import Partner from './components/partner.vue';
 import Contact from '../../components/shared/contact-block.vue';
 import Alert from '@/components/ui/alert.vue';
 import IconButton from '@/components/ui/button/IconButton.vue';
+
+const mapUrl = 'https://yandex.ru/map-widget/v1/?um=constructor%3A467ac6eb77e4af971eecb9575ed4f0203a9875b769906a7e184a781db5718a65&source=constructor';
+const mapFrame = ref(null);
+const mapVisible = ref(false);
+let mapObserver;
+
+onMounted(() => {
+  if (!window.IntersectionObserver) {
+    mapVisible.value = true;
+    return;
+  }
+  mapObserver = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      mapVisible.value = true;
+      mapObserver.disconnect();
+    }
+  }, { rootMargin: '400px' });
+  mapObserver.observe(mapFrame.value);
+});
+
+onUnmounted(() => mapObserver?.disconnect());
 
 const router = useRouter();
 const route = useRoute();
@@ -123,11 +146,9 @@ const culturalSpace = computed(() => store.getCulturalSpace);
 onMounted(async () => {
   scrollToHash
   try {
-    await store.FetchNews();
-    await store.FetchPartners();
-    await store.FetchCulturalSpace();
+    await Promise.all([store.FetchNews(), store.FetchPartners(), store.FetchCulturalSpace()]);
   } catch (error) {
-    console.error('Ошибка при загрузке новостей:', error);
+    console.error('Ошибка при загрузке главной страницы:', error);
   }
 });
 
