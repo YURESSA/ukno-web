@@ -774,6 +774,22 @@ export const useDataStore = defineStore('data', {
       });
     },
 
+    async checkAdminTicket(ticket) {
+      const { data } = await axios.post(`${baseUrl}api/admin/reservations/tickets/check`, { ticket }, {
+        headers: { Authorization: `Bearer ${this.auth_key}` },
+        timeout: 15000,
+      })
+      return data.ticket
+    },
+
+    async admitAdminTicket(admission) {
+      const { data } = await axios.post(`${baseUrl}api/admin/reservations/tickets/check-in`, admission, {
+        headers: { Authorization: `Bearer ${this.auth_key}` },
+        timeout: 15000,
+      })
+      return data
+    },
+
     async FetchAdminReservations() {
       try {
         const response = await axios.get(`${baseUrl}api/admin/reservations`, {
