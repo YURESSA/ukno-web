@@ -119,7 +119,7 @@
           :key="i"
           :class="'gallery-img img' + i"
           >
-            <img :src="photo.isLocal ? photo.photo_url : resolveMediaUrl(photo.photo_url)" :alt="'Фото ' + i">
+            <img loading="lazy" :src="photo.isLocal ? photo.photo_url : resolveMediaUrl(photo.photo_url)" :alt="'Фото ' + i">
         </div>
       </div>
       <Contact class="map">
@@ -135,6 +135,7 @@
         <!-- Старые события с iframe_url: показываем через iframe -->
         <template v-else-if="src !== ''">
           <iframe
+            loading="lazy"
             :src="src"
             width="629"
             height="462"
@@ -259,7 +260,7 @@
           :key="i"
           :class="'gallery-img img' + i"
           >
-            <img :src="photo.isLocal ? photo.photo_url : resolveMediaUrl(photo.photo_url)" :alt="'Фото ' + i">
+            <img loading="lazy" :src="photo.isLocal ? photo.photo_url : resolveMediaUrl(photo.photo_url)" :alt="'Фото ' + i">
         </div>
       </div>
       <Contact class="map">
@@ -275,6 +276,7 @@
         <!-- Старые события с iframe_url: показываем через iframe -->
         <template v-else-if="src !== ''">
           <iframe
+            loading="lazy"
             :src="src"
             width="100%"
             height="242"

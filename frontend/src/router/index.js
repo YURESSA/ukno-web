@@ -4,31 +4,6 @@ import { checkAdminAccess, closeAdminSession, isAdminAccessDenied } from '@/util
 import Main from '@/pages/main/main.vue'
 
 import MainLayout from '@/layouts/MainLayout.vue'
-import LoginLayout from '@/layouts/LoginLayout.vue'
-
-import EventsFeed from '@/pages/eventFeed/eventsFeed.vue'
-import EventPage from '@/pages/eventPage/eventPage.vue'
-import Login from '@/pages/auth/login/login.vue'
-import ForgotPassword from '@/pages/auth/login/ForgotPassword.vue'
-import ResetPassword from '@/pages/auth/login/ResetPassword.vue'
-import Registration from '@/pages/auth/registration/registration.vue'
-import Payment from '@/pages/payment/payment.vue'
-import UserProfile from '@/pages/personal-accounts/user/user.vue'
-import ResidentProfile from '@/pages/personal-accounts/resident/resident.vue'
-import AdminProfile from '@/pages/personal-accounts/admin/admin.vue'
-import PanelLayout from '@/layouts/PanelLayout.vue'
-import NewEvent from '@/pages/personal-accounts/_shared/newEvent.vue'
-import changeEvent from '@/pages/personal-accounts/_shared/changeEvent.vue'
-import News from '@/pages/news/news.vue'
-import Requesits from '@/pages/requesits/requesits.vue'
-import Ukno from '@/pages/ukno/ukno.vue'
-import NotFoundPage from '@/components/shared/NotFoundPage.vue'
-
-import ShopLayout from '@/layouts/ShopLayout.vue'
-import ShopCatalog from '@/pages/shop/catalog/ShopCatalog.vue'
-import ProductDetail from '@/pages/shop/product/ProductDetail.vue'
-import OrdersPage from '@/pages/shop/orders/OrdersPage.vue'
-import FavoritePage from '@/pages/shop/favorite/FavoritePage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -46,84 +21,84 @@ const router = createRouter({
         {
           path: '/events',
           name: 'EventsPage',
-          component: EventsFeed,
+          component: () => import('@/pages/eventFeed/eventsFeed.vue'),
         },
         {
           path: '/events/:id',
           name: 'EventDetailPage',
-          component: EventPage,
+          component: () => import('@/pages/eventPage/eventPage.vue'),
         },
         {
           path: '/news',
           name: 'NewsPage',
-          component: News,
+          component: () => import('@/pages/news/news.vue'),
         },
         {
           path: '/requesits',
           name: 'requesits',
-          component: Requesits,
+          component: () => import('@/pages/requesits/requesits.vue'),
         },
         {
           path: '/ukno',
           name: 'ukno',
-          component: Ukno,
+          component: () => import('@/pages/ukno/ukno.vue'),
         },
       ],
     },
     {
       path: '/',
       name: 'LoginLayout',
-      component: LoginLayout,
+      component: () => import('@/layouts/LoginLayout.vue'),
       children: [
         {
           path: '/login',
           name: 'LoginPage',
-          component: Login,
+          component: () => import('@/pages/auth/login/login.vue'),
         },
         {
           path: '/forgot-password',
           name: 'ForgotPasswordPage',
-          component: ForgotPassword,
+          component: () => import('@/pages/auth/login/ForgotPassword.vue'),
         },
         {
           path: '/reset-password',
           name: 'ResetPasswordPage',
-          component: ResetPassword,
+          component: () => import('@/pages/auth/login/ResetPassword.vue'),
         },
         {
           path: '/register',
           name: 'RegisterPage',
-          component: Registration,
+          component: () => import('@/pages/auth/registration/registration.vue'),
         },
       ],
     },
     {
       path: '/payment/:id',
       name: 'Payment',
-      component: Payment,
+      component: () => import('@/pages/payment/payment.vue'),
       meta: { requiresAuth: true },
     },
     {
       path: '/profile',
       name: 'Profile',
-      component: UserProfile,
+      component: () => import('@/pages/personal-accounts/user/user.vue'),
       meta: { requiresAuth: true, requiredRole: 'user' },
     },
     {
       path: '/resident-profile',
       name: 'ResidentProfile',
-      component: ResidentProfile,
+      component: () => import('@/pages/personal-accounts/resident/resident.vue'),
       meta: { requiresAuth: true, requiredRole: 'resident' },
     },
     {
       path: '/admin-profile',
       name: 'AdminProfile',
-      component: AdminProfile,
+      component: () => import('@/pages/personal-accounts/admin/admin.vue'),
       meta: { requiresAuth: true, requiredRole: 'admin' },
     },
     {
       path: '/panel',
-      component: PanelLayout,
+      component: () => import('@/layouts/PanelLayout.vue'),
       meta: { requiresAuth: true, requiredRole: 'admin' },
       children: [
         {
@@ -219,45 +194,45 @@ const router = createRouter({
     {
       path: '/newEvent',
       name: 'NewEvent',
-      component: NewEvent,
+      component: () => import('@/pages/personal-accounts/_shared/newEvent.vue'),
       meta: { requiresAuth: true, requiredRole: 'resident' },
     },
     {
       path: '/change-event/:id',
       name: 'changeEvent',
-      component: changeEvent,
+      component: () => import('@/pages/personal-accounts/_shared/changeEvent.vue'),
       meta: { requiresAuth: true, requiredRole: 'resident' },
     },
     {
       path: '/shop',
-      component: ShopLayout,
+      component: () => import('@/layouts/ShopLayout.vue'),
       children: [
         {
           path: '',
           name: 'ShopCatalog',
-          component: ShopCatalog,
+          component: () => import('@/pages/shop/catalog/ShopCatalog.vue'),
         },
         {
           path: ':id',
           name: 'ShopProduct',
-          component: ProductDetail,
+          component: () => import('@/pages/shop/product/ProductDetail.vue'),
         },
         {
           path: 'orders',
           name: 'ShopOrders',
-          component: OrdersPage,
+          component: () => import('@/pages/shop/orders/OrdersPage.vue'),
         },
         {
           path: 'favorite',
           name: 'ShopFavorite',
-          component: FavoritePage,
+          component: () => import('@/pages/shop/favorite/FavoritePage.vue'),
         },
       ],
     },
     {
       path: '/:pathMatch(.*)*',
       name: 'NotFound',
-      component: NotFoundPage
+      component: () => import('@/components/shared/NotFoundPage.vue')
     }
   ],
     scrollBehavior() {

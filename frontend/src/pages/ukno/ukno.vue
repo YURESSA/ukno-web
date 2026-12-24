@@ -6,10 +6,10 @@
       <div class="title">
         <h2 v-if="!$isMobile()">Молодёжное бюро <br> 5 этаж</h2>
         <h2 v-if="$isMobile()">Молодёжное <br>  бюро</h2>
-        <img src="/about-us/young-buro.png" class="team-img" alt="">
+        <img src="/about-us/young-buro.webp" class="team-img" alt="">
       </div>
       <div class="who-we">
-        <img src="/about-us/IMG_7642 2.png" alt="">
+        <img src="/about-us/IMG_7642 2.webp" alt="">
         <h3 class="text-orange">Кто мы</h3>
         <p>Мы - команда Уральского клуба нового образования — живое сообщество педагогов, психологов, инженеров и самих подростков, которые вместе создают образование будущего. Не лекции и учебники, а реальные проекты, эксперименты и осмысленное общение.</p>
       </div>
@@ -103,7 +103,7 @@
       </div>
       <div class="person-list">
         <div class="person-card" v-for="(k, index) in teams" :key="k.id">
-          <img :class="{'uneven-person': teams.length % 2 && index === teams.length - 1}" :src="resolveMediaUrl(k.photo)" :alt="k.full_name">
+          <img loading="lazy" :class="{'uneven-person': teams.length % 2 && index === teams.length - 1}" :src="resolveMediaUrl(k.photo)" :alt="k.full_name">
           <p class="name">{{ k.full_name }}</p>
           <div class="profession" v-html="k.description"></div>
         </div>
@@ -531,7 +531,7 @@ onUnmounted(() => {
   width: 391px;
   height: 530px;
   position: absolute;
-  background-image: url('/public/about-us/icon/book.svg');
+  background-image: url('/about-us/icon/book.webp');
   background-repeat: no-repeat;
   bottom: -175px;
   left: 0px;
@@ -789,7 +789,7 @@ onUnmounted(() => {
   width: 470px;
   height: 500px;
   position: absolute;
-  background-image: url('/public/about-us/icon/book-vk.svg');
+  background-image: url('/about-us/icon/book-vk.webp');
   background-repeat: no-repeat;
   background-position: center;
   top: 50%;

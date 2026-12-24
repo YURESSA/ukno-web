@@ -34,7 +34,7 @@
   <div class="history-wrapper" id="history">
     <div class="container" v-if="news && news.length > 0">
       <div class="img-block" v-if="news[0].images && news[0].images.length > 0">
-        <img :src="imageUrl" alt="">
+        <img loading="lazy" :src="imageUrl" alt="">
       </div>
       <div class="content-block">
         <h3>{{ news[0].title }}</h3>

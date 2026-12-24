@@ -11,7 +11,7 @@
         rel="noopener noreferrer"
         class="partner-link"
       >
-        <img :src="baseUrl + partner.photo" :alt="partner.name">
+        <img loading="lazy" :src="baseUrl + partner.photo" :alt="partner.name">
       </a>
     </div>
   </div>

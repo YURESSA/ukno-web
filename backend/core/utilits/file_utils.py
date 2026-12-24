@@ -7,6 +7,7 @@ from typing import List, Dict
 from ics import Calendar, Event
 from openpyxl import Workbook
 from openpyxl.utils import get_column_letter
+from PIL import Image, ImageOps
 from werkzeug.datastructures import FileStorage
 from werkzeug.utils import secure_filename
 
@@ -25,6 +26,8 @@ IMAGE_SIGNATURES = {
     ".webp": ("image/webp", lambda header: header.startswith(b"RIFF") and header[8:12] == b"WEBP"),
 }
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
+MAX_PHOTO_EDGE = 1920
+MIN_OPTIMIZE_BYTES = 64 * 1024
 
 
 def validate_image_upload(file: FileStorage) -> None:
@@ -74,6 +77,39 @@ def _unique_upload_path(file: FileStorage, subfolder: str = "") -> tuple[str, st
     return filename, relative_path
 
 
+def _optimized_photo(file: FileStorage, mime_type: str) -> FileStorage | None:
+    """Keep small files, animations and originals that compress better than WebP."""
+    if mime_type == "image/gif":
+        return None
+    size = file.stream.seek(0, os.SEEK_END)
+    file.stream.seek(0)
+    if size < MIN_OPTIMIZE_BYTES:
+        return None
+
+    output = BytesIO()
+    try:
+        with Image.open(file.stream, formats=("JPEG", "PNG", "WEBP")) as image:
+            if getattr(image, "is_animated", False) or image.width * image.height > 32_000_000:
+                return None
+            if mime_type == "image/webp" and max(image.size) <= MAX_PHOTO_EDGE:
+                return None
+            if image.mode in ("P", "1") or "transparency" in image.info:
+                image = image.convert("RGBA")
+            image.thumbnail((MAX_PHOTO_EDGE, MAX_PHOTO_EDGE), Image.Resampling.LANCZOS)
+            ImageOps.exif_transpose(image, in_place=True)
+            image.save(output, "WEBP", quality=85, icc_profile=image.info.get("icc_profile", b""))
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return None
+    finally:
+        file.stream.seek(0)
+
+    if output.tell() >= size:
+        return None
+    output.seek(0)
+    name, _ = _upload_name_parts(file.filename)
+    return FileStorage(output, filename=f"{name}.webp", content_type="image/webp")
+
+
 def save_image(file: FileStorage, subfolder: str = "") -> str:
     """
     Сохраняет загруженное изображение в указанную папку проекта и возвращает относительный путь.
@@ -83,6 +119,9 @@ def save_image(file: FileStorage, subfolder: str = "") -> str:
     :return: относительный путь к сохранённому файлу (например, 'media/uploads/news/filename.png')
     """
     mime_type = _validate_image(file)
+    optimized = _optimized_photo(file, mime_type)
+    if optimized is not None:
+        return _save_upload(optimized, subfolder, optimized.content_type)
     return _save_upload(file, subfolder, mime_type)
 
 

@@ -7,7 +7,7 @@
       </div>
       <div class="title">
         <h3>Кто мы такие?</h3>
-        <img class="absolut--img flower-big" src="/icon/main/flower-big.png" alt="">
+        <img loading="lazy" class="absolut--img flower-big" src="/icon/main/flower-big.webp" alt="">
       </div>
       <div class="about-content">
         <div class="content-wrapper">
@@ -15,7 +15,7 @@
             <p> Резиденты кластера «Хлебзавод №6» вместе с другими участниками проводим экскурсии и создаем  пространство для  креативных идей, вдохновения и развития</p>
           </div>
           <div class="content">
-            <img class="absolut--img flower-small" src="/icon/main/flower-small.png" alt="">
+            <img loading="lazy" class="absolut--img flower-small" src="/icon/main/flower-small.webp" alt="">
             <p>Мы находимся на территории бывшего <br>
               хлебозавода №6, который работал с 1978 года. <br>
               Сегодня мы сохраняем дух прошлого, создавая <br> новое будущее.</p>
@@ -24,13 +24,13 @@
         <div class="content-wrapper">
           <div class="content">
             <!-- <img class="absolut--img mouse" src="/icon/main/mouse.png" alt=""> -->
-            <img class="absolut--img ear" src="/icon/main/ear.png" alt="">
+            <img loading="lazy" class="absolut--img ear" src="/icon/main/ear.webp" alt="">
           </div>
           <div class="content border center-content">
             <p>С 2025 года мы открыли новое <br> пространство для молодежных инициатив, <br> образовательных мероприятий и <br> творческих проектов.</p>
           </div>
           <div class="content">
-            <img class="absolut--img bread" src="/icon/main/bread1.png" alt="">
+            <img loading="lazy" class="absolut--img bread" src="/icon/main/bread1.webp" alt="">
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 from io import BytesIO
 
 import pytest
+from PIL import Image
 from werkzeug.datastructures import FileStorage
 
 from backend.core.config import Config
@@ -52,12 +53,47 @@ def test_s3_image_upload_and_delete(monkeypatch):
     key = object_key(saved_path)
     body, kwargs = client.objects[("test-bucket", key)]
     assert body == b"\xff\xd8\xffimage-bytes"
-    assert kwargs == {"ExtraArgs": {"ContentType": "image/jpeg"}}
+    assert kwargs == {"ExtraArgs": {"ContentType": "image/jpeg", "CacheControl": "private, max-age=86400"}}
 
     remove_file_if_exists(saved_path)
 
     assert client.deleted == [("test-bucket", key)]
     assert ("test-bucket", key) not in client.objects
+
+
+def test_s3_photo_resized_and_rotated(monkeypatch):
+    client = FakeS3Client()
+    configure_s3(monkeypatch, client)
+    source = BytesIO()
+    exif = Image.Exif()
+    exif[274] = 6
+    Image.new("RGB", (3000, 1500), "blue").save(source, "JPEG", exif=exif)
+    upload = FileStorage(source, filename="Фото.jpg", content_type="image/jpeg")
+
+    path = save_image(upload, "news")
+    body, kwargs = client.objects[("test-bucket", object_key(path))]
+    assert path.endswith(".webp")
+    assert kwargs == {"ExtraArgs": {"ContentType": "image/webp", "CacheControl": "private, max-age=86400"}}
+    assert len(body) < len(source.getvalue())
+    with Image.open(BytesIO(body)) as photo:
+        assert photo.format == "WEBP"
+        assert photo.size == (960, 1920)
+
+
+def test_local_png_preserves_transparency(tmp_path, monkeypatch):
+    monkeypatch.setattr(Config, "STORAGE_BACKEND", "local")
+    monkeypatch.setattr(Config, "PROJECT_ROOT", str(tmp_path))
+    monkeypatch.setattr(Config, "UPLOAD_FOLDER", "media/uploads")
+    source = BytesIO()
+    logo = Image.new("RGBA", (256, 128), (255, 0, 0, 128))
+    logo.save(source, "PNG", compress_level=0)
+    upload = FileStorage(source, filename="logo.png", content_type="image/png")
+
+    path = save_image(upload, "partner_photos")
+    with Image.open(tmp_path / path) as photo:
+        assert photo.format == "WEBP"
+        assert photo.size == logo.size
+        assert photo.getchannel("A").getextrema() == (128, 128)
 
 
 def test_image_upload_rejects_spoofed_content_type(monkeypatch):
@@ -94,7 +130,7 @@ def test_image_names_preserve_extension_and_content(tmp_path, monkeypatch, filen
         assert (tmp_path / path).read_bytes() == body
     else:
         assert client.objects[("test-bucket", object_key(path))] == (
-            body, {"ExtraArgs": {"ContentType": "image/jpeg"}},
+            body, {"ExtraArgs": {"ContentType": "image/jpeg", "CacheControl": "private, max-age=86400"}},
         )
 
 

@@ -1,4 +1,5 @@
 alembic==1.15.1
+Pillow==12.2.0
 qrcode==8.2
 pypng==0.20220715.0
 APScheduler==3.11.0

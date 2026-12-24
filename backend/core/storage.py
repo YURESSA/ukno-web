@@ -59,6 +59,8 @@ def upload(file_obj, relative_path: str, content_type: str | None = None) -> Non
     client = get_s3_client()
     file_obj.seek(0)
     kwargs = {"ExtraArgs": {"ContentType": content_type}} if content_type else {}
+    if content_type and content_type.startswith("image/"):
+        kwargs["ExtraArgs"]["CacheControl"] = "private, max-age=86400"
     client.upload_fileobj(file_obj, Config.S3_BUCKET, object_key(relative_path), **kwargs)
 
 

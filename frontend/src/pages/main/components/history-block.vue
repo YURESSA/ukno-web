@@ -2,7 +2,7 @@
   <div class="history-wrapper" id="history">
     <div class="container">
       <div class="img-block">
-        <img src="/img/history.png" alt="">
+        <img src="/img/history.webp" alt="">
       </div>
       <div class="content-block">
         <h3>Уральский клуб нового образования возник в 1994</h3>
