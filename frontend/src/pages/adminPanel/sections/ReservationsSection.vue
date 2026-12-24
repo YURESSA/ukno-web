@@ -22,7 +22,7 @@
 
     <TicketScanner v-if="showScanner" @close="showScanner = false" />
 
-    <n-data-table
+    <AdminTable
       :loading="loading"
       :columns="columns"
       :data="filteredReservations"
@@ -45,7 +45,14 @@
           <n-select v-model:value="exportDateType" :options="exportDateOptions" />
         </n-form-item>
         <n-form-item label="Период">
-          <n-date-picker
+          <div v-if="compact" class="export-period">
+            <label v-for="(label, index) in ['Начало периода', 'Конец периода']" :key="label">
+              {{ label }}
+              <input type="date" :disabled="exporting" :value="exportDateRange?.[index] || ''"
+                     @input="changePeriod(index, $event.target.value)" />
+            </label>
+          </div>
+          <n-date-picker v-else
             v-model:formatted-value="exportDateRange"
             type="daterange"
             format="dd.MM.yyyy"
@@ -145,11 +152,12 @@
 </template>
 
 <script setup>
+import AdminTable from '../AdminTable.vue';
 import { getApiErrorMessage } from '@/utils/apiError'
-import { ref, computed, defineAsyncComponent, onMounted, h } from 'vue';
+import { ref, computed, inject, defineAsyncComponent, onMounted, h } from 'vue';
 import { useDataStore } from '@/stores/counter';
 import {
-  NDataTable, NModal, NForm, NFormItem, NFormItemGi, NGrid, NInput, NSelect, NDatePicker,
+  NModal, NForm, NFormItem, NFormItemGi, NGrid, NInput, NSelect, NDatePicker,
   NButton, NSpace, NTag, NSpin, useMessage, useDialog
 } from 'naive-ui';
 
@@ -162,6 +170,7 @@ const loading = ref(false);
 const exporting = ref(false);
 const showExportModal = ref(false);
 const exportDateType = ref('booked');
+const compact = inject('admin-compact');
 const exportDateRange = ref(null);
 const exportDateOptions = [
   { label: 'Дата создания брони', value: 'booked' },
@@ -250,11 +259,23 @@ const filteredReservations = computed(() => {
   const s = searchQuery.value.toLowerCase();
   return sortedReservations.value.filter(r =>
     r.full_name?.toLowerCase().includes(s) ||
+    r.phone_number?.toString().includes(s) ||
     r.reservation_id?.toString().includes(s)
   );
 });
 
+function changePeriod(index, value) {
+  const dates = [...(exportDateRange.value || ['', ''])];
+  dates[index] = value;
+  exportDateRange.value = dates.some(Boolean) ? dates : null;
+}
+
 async function downloadReservations() {
+  if (exportDateRange.value) {
+    const [from, to] = exportDateRange.value;
+    if (!from || !to) return message.warning('Выберите обе даты периода');
+    if (from > to) return message.warning('Начало периода должно быть не позже конца');
+  }
   if (exporting.value) return;
   exporting.value = true;
   try {

@@ -2,7 +2,7 @@
   <div class="requisites-section">
     <n-space vertical size="large">
       <n-h2 style="margin: 0">Реквизиты</n-h2>
-      <n-data-table
+      <AdminTable
         :columns="columns"
         :data="requisites"
         :row-key="row => row.requiredDocument ? row.title : row.id"
@@ -52,13 +52,14 @@
 </template>
 
 <script setup>
+import AdminTable from '../AdminTable.vue';
 import { useAdminValidation } from '@/composables/useAdminValidation'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { findRequiredRequisite, getRequiredRequisiteTitle, REQUIRED_REQUISITES } from '@/utils/requiredRequisites'
 import { ref, onMounted, h, inject, watch, computed } from 'vue'
 import { useDataStore, resolveMediaUrl } from '@/stores/counter'
 import {
-  NButton, useMessage, NSpace, NH2, NDataTable,
+  NButton, useMessage, NSpace, NH2,
   NModal, NForm, NFormItem, NInput, NUpload, useDialog, NText, NTag
 } from 'naive-ui'
 

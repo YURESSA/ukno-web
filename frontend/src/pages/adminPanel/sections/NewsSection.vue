@@ -17,7 +17,7 @@
       </n-space>
     </div>
 
-    <n-data-table
+    <AdminTable
       :loading="loading"
       :columns="columns"
       :data="filteredNews"
@@ -75,7 +75,10 @@
           </n-form-item-gi>
 
           <n-form-item-gi label="Дата публикации" v-bind="fieldProps(selectedItem, 'news', 'created_at', isEdit)">
-            <n-date-picker
+            <input v-if="compact" type="datetime-local"
+              :value="selectedItem.created_at?.replace(' ', 'T').slice(0, 16)"
+              @input="selectedItem.created_at = $event.target.value ? $event.target.value.replace('T', ' ') + ':00' : null" />
+            <n-date-picker v-else
               v-model:formatted-value="selectedItem.created_at"
               format="yyyy-MM-dd HH:mm"
               value-format="yyyy-MM-dd HH:mm:00"
@@ -104,12 +107,13 @@
 </template>
 
 <script setup>
+import AdminTable from '../AdminTable.vue';
 import { useAdminValidation } from '@/composables/useAdminValidation'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { ref, computed, inject, watch, onMounted, h } from 'vue';
 import { useDataStore, baseUrl } from '@/stores/counter';
 import {
-  NDataTable, NModal, NForm, NFormItemGi, NGrid, NInput,
+  NModal, NForm, NFormItemGi, NGrid, NInput,
   NDatePicker, NButton, NSpace, NAvatar, NUpload, NUploadDragger,
   NIcon, NSelect, NTag, useMessage, useDialog
 } from 'naive-ui';
@@ -275,6 +279,7 @@ const rowProps = (row) => ({
   }
 });
 
+const compact = inject('admin-compact');
 const addTrigger = inject('admin-add-event');
 watch(addTrigger, () => {
   isEdit.value = false;

@@ -7,7 +7,7 @@
       </n-space>
     </div>
 
-    <n-data-table
+    <AdminTable
       :loading="loading"
       :columns="columns"
       :data="filteredUsers"
@@ -84,13 +84,14 @@
 </template>
 
 <script setup>
+import AdminTable from '../AdminTable.vue';
 import { useAdminValidation } from '@/composables/useAdminValidation'
 import { allowPhoneInput } from '@/utils/adminValidation'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { ref, computed, inject, watch, onMounted, h } from 'vue';
 import { useDataStore } from '@/stores/counter';
 import {
-  NDataTable, NModal, NForm, NFormItemGi, NGrid, NInput,
+  NModal, NForm, NFormItemGi, NGrid, NInput,
   NSelect, NButton, NSpace, NTag, useMessage, useDialog
 } from 'naive-ui';
 import BaseButton from '@/components/ui/button/BaseButton.vue';

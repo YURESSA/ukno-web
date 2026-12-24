@@ -287,4 +287,8 @@ form,
   display: block;
   font-size: 22px;
 }
+@media (max-width: 600px) {
+  form { flex-direction: column; }
+  .counts { flex-wrap: wrap; }
+}
 </style>
