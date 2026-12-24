@@ -6,9 +6,10 @@
           v-model:value="searchQuery"
           placeholder="Поиск по ФИО, телефону или ID..."
           clearable
-          style="width: 400px"
+          style="width: min(400px, calc(100vw - 80px))"
         />
         <n-space>
+          <n-button type="primary" @click="showScanner = true">Проверить QR-билет</n-button>
           <n-button type="info" ghost @click="store.FetchAdminReservations()">
             Обновить данные
           </n-button>
@@ -18,6 +19,8 @@
         </n-space>
       </n-space>
     </div>
+
+    <TicketScanner v-if="showScanner" @close="showScanner = false" />
 
     <n-data-table
       :loading="loading"
@@ -143,13 +146,15 @@
 
 <script setup>
 import { getApiErrorMessage } from '@/utils/apiError'
-import { ref, computed, onMounted, h } from 'vue';
+import { ref, computed, defineAsyncComponent, onMounted, h } from 'vue';
 import { useDataStore } from '@/stores/counter';
 import {
   NDataTable, NModal, NForm, NFormItem, NFormItemGi, NGrid, NInput, NSelect, NDatePicker,
   NButton, NSpace, NTag, NSpin, useMessage, useDialog
 } from 'naive-ui';
 
+const TicketScanner = defineAsyncComponent(() => import('./TicketScanner.vue'));
+const showScanner = ref(false);
 const store = useDataStore();
 const message = useMessage();
 const dialog = useDialog();
