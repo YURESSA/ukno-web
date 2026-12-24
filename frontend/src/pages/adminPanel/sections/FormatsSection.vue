@@ -6,7 +6,7 @@
       </n-space>
     </div> -->
 
-    <n-data-table
+    <AdminTable
       :loading="loading"
       :columns="columns"
       :data="format"
@@ -45,11 +45,12 @@
 </template>
 
 <script setup>
+import AdminTable from '../AdminTable.vue';
 import { useAdminValidation } from '@/composables/useAdminValidation'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { ref, computed, inject, watch, onMounted, h } from 'vue';
 import { useDataStore } from '@/stores/counter';
-import { NDataTable, NModal, NForm, NFormItem, NInput, NButton, NSpace, useMessage, useDialog } from 'naive-ui';
+import { NModal, NForm, NFormItem, NInput, NButton, NSpace, useMessage, useDialog } from 'naive-ui';
 import BaseButton from '@/components/ui/button/BaseButton.vue';
 
 const { fieldProps, submitValidation, resetValidation, applyApiErrors } = useAdminValidation();

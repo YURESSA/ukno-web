@@ -1,0 +1,121 @@
+@media (max-width: 992px) {
+  #app:has(.admin-layout) { min-height: 100dvh; }
+  .admin-layout .n-h2 { display: none; }
+  .admin-layout :is(.filter-panel, .event-filters) { margin-bottom: 14px; }
+  .admin-layout :is(.filter-panel, .event-filters) :is(.n-space, .n-space > div, .n-input, .n-select, .n-button) {
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  .admin-layout .admin-cards .n-data-table-wrapper {
+    border: 0;
+    background: transparent;
+  }
+  .admin-cards :is(table, thead, tbody) { display: block; width: 100%; }
+  .admin-cards colgroup, .admin-cards th:not(.sortable) { display: none; }
+  .admin-cards thead tr { display: flex; flex-wrap: wrap; }
+  .admin-layout .admin-cards th.sortable {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: none;
+  }
+  .admin-cards tbody { display: grid; gap: 12px; }
+  .admin-cards tbody tr {
+    display: block;
+    min-width: 0;
+    border-radius: 14px;
+    background: white;
+    padding: 6px 14px;
+    border: 1px solid #e2e8f0;
+  }
+  .admin-layout .admin-cards td[data-label] {
+    display: grid;
+    grid-template-columns: minmax(74px, 32%) minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    padding: 9px 0;
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    background: transparent;
+    border: none;
+    text-align: left;
+  }
+  .admin-cards .admin-email {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .admin-cards td[data-label]::before {
+    content: attr(data-label);
+    font-size: 13px;
+    color: #536174;
+  }
+  .admin-layout .admin-cards td + td[data-label] { border-top: 1px solid #eef0f4; }
+  .admin-layout .admin-cards td[data-label="Действия"] { display: flex; flex-wrap: wrap; }
+  .admin-cards td[data-label="Действия"]::before { display: none; }
+  .admin-layout .admin-cards .n-data-table__pagination { justify-content: center; }
+
+  /* Naive UI mounts dialogs and menus outside the layout. */
+  body:has(.admin-layout) {
+    & :is(.n-modal, .n-dialog) {
+      max-width: calc(100vw - 20px);
+      margin: max(10px, env(safe-area-inset-top)) auto max(10px, env(safe-area-inset-bottom));
+      overflow-wrap: anywhere;
+    }
+    & .n-modal.n-card {
+      --n-padding-left: 14px;
+      --n-padding-top: 16px;
+      --n-padding-bottom: 16px;
+    }
+    & .n-modal .n-card-header__main { font-size: 18px; line-height: 1.35; }
+    & .n-modal .n-card-header__close { min-width: 36px; min-height: 40px; }
+    & .n-modal .n-grid { grid-template-columns: minmax(0, 1fr) !important; }
+    & .n-modal .n-grid > * { grid-column: 1 / -1 !important; min-width: 0; }
+    & .n-modal :is(.n-space > div, .n-form-item-blank, .n-card__content, .n-input-number, .n-select) {
+      min-width: 0;
+      max-width: 100%;
+    }
+    & .n-modal :is(.action-btn, .modal-footer, .order-status-row, .order-modal-item) { flex-wrap: wrap; }
+    & .n-modal .n-card__footer button:not(.n-button) { padding: 10px 14px; font-size: 16px; }
+    & :is(.n-button, .n-base-select-option, .n-pagination-item, .n-tabs-tab, .n-modal summary) {
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+    & .n-button:not(.n-button--circle) {
+      max-width: 100%;
+      height: auto;
+      padding-block: 8px;
+      white-space: normal;
+      line-height: 1.35;
+    }
+    & :is(.n-input, .n-base-selection-label) { min-height: 44px; align-items: center; }
+    & :is(input, textarea, .n-base-selection-label, .tiptap) { font-size: 16px !important; }
+    & .n-tag { max-width: 100%; height: auto; min-height: 28px; }
+    & .n-tag__content { white-space: normal; }
+    & .n-modal img { max-width: 100%; }
+  }
+
+  body:has(.admin-layout) .n-modal {
+    & .editor-wrapper, & .export-period { width: 100%; min-width: 0; }
+    & .toolbar { position: static; }
+    & .toolbar .n-button-group { flex-wrap: wrap; max-width: 100%; }
+    & .toolbar .n-button { padding-inline: 9px; }
+    & .export-period { display: grid; gap: 12px; }
+    & input:is([type="date"], [type="datetime-local"]) {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      padding: 8px;
+      border: 1px solid #d5d9e0;
+      border-radius: 6px;
+      background: white;
+      color: #333;
+    }
+  }
+}

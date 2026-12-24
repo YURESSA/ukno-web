@@ -4,7 +4,7 @@
     <n-tabs v-model:value="activeTab" type="line" animated>
       <!-- ───────────── ТОВАРЫ ───────────── -->
       <n-tab-pane name="products" tab="Товары">
-        <n-data-table
+        <AdminTable
           :loading="loading"
           :columns="productColumns"
           :data="products"
@@ -15,7 +15,7 @@
 
       <!-- ───────────── КАТЕГОРИИ ───────────── -->
       <n-tab-pane name="categories" tab="Категории">
-        <n-data-table
+        <AdminTable
           :loading="loading"
           :columns="categoryColumns"
           :data="categories"
@@ -26,7 +26,7 @@
 
       <!-- ───────────── БАННЕРЫ ───────────── -->
       <n-tab-pane name="banners" tab="Баннеры">
-        <n-data-table
+        <AdminTable
           :loading="loading"
           :columns="bannerColumns"
           :data="banners"
@@ -37,7 +37,7 @@
 
       <!-- ───────────── ЗАКАЗЫ ───────────── -->
       <n-tab-pane name="orders" tab="Заказы">
-        <n-data-table
+        <AdminTable
           :loading="loading"
           :columns="orderColumns"
           :data="orders"
@@ -248,7 +248,7 @@
       <div v-if="selectedOrder" class="order-modal-content">
         <!-- Покупатель -->
         <div class="order-section-title">Информация о покупателе</div>
-        <n-descriptions bordered :column="2" label-placement="left" size="small" class="order-desc">
+        <n-descriptions bordered :column="compact ? 1 : 2" label-placement="left" size="small" class="order-desc">
           <n-descriptions-item label="ФИО">
             {{ [selectedOrder.last_name, selectedOrder.first_name, selectedOrder.patronymic].filter(Boolean).join(' ') || '—' }}
           </n-descriptions-item>
@@ -313,12 +313,13 @@
 </template>
 
 <script setup>
+import AdminTable from '../AdminTable.vue';
 import { useAdminValidation } from '@/composables/useAdminValidation'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { ref, computed, inject, watch, onMounted, onUnmounted, h } from 'vue';
 import axios from 'axios';
 import {
-  NTabs, NTabPane, NDataTable, NModal, NForm, NFormItem, NFormItemGi, NGrid,
+  NTabs, NTabPane, NModal, NForm, NFormItem, NFormItemGi, NGrid,
   NInput, NInputNumber, NSelect, NSwitch, NCheckbox, NColorPicker,
   NButton, NSpace, NAvatar, NUpload, NUploadDragger, NIcon, NTag,
   NDescriptions, NDescriptionsItem, NDivider,
@@ -333,6 +334,7 @@ const message = useMessage();
 const dialog = useDialog();
 const loading = ref(false);
 const activeTab = ref('products');
+const compact = inject('admin-compact');
 const sectionCanCreate = inject('admin-can-create', ref(true));
 watch(activeTab, value => { sectionCanCreate.value = value !== 'orders'; }, { immediate: true });
 onUnmounted(() => { sectionCanCreate.value = true; });

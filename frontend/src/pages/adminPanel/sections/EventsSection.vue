@@ -9,7 +9,7 @@
       <n-select v-if="eventListTab === 'events'" class="event-status-filter" v-model:value="moderationFilter" :options="moderationOptions.filter(option => option.value !== 'pending')" clearable placeholder="Все статусы" />
     </div>
 
-    <n-data-table
+    <AdminTable
       :loading="loading"
       :columns="columns"
       :data="excursions"
@@ -137,7 +137,10 @@
             <n-card v-for="(session, index) in selectedItem.sessions" :key="rowKey(session)" size="small" bordered>
               <n-grid :cols="4" :x-gap="12">
                 <n-form-item-gi span="2" label="Дата и время начала" required v-bind="fieldProps(session, 'session', 'start_datetime', false, selectedItem, 'sessions.' + index + '.start_datetime')">
-                  <n-date-picker
+                  <input v-if="compact" type="datetime-local"
+                    :value="session.start_datetime?.replace(' ', 'T').slice(0, 16)"
+                    @input="session.start_datetime = $event.target.value ? $event.target.value.replace('T', ' ') + ':00' : null" />
+                  <n-date-picker v-else
                     v-model:formatted-value="session.start_datetime"
                     value-format="yyyy-MM-dd HH:mm:00"
                     format="yyyy-MM-dd HH:mm"
@@ -231,6 +234,7 @@
 </template>
 
 <script setup>
+import AdminTable from '../AdminTable.vue';
 import { useAdminValidation } from '@/composables/useAdminValidation'
 import { getAdminFieldError } from '@/utils/adminValidation'
 import { getApiErrorMessage } from '@/utils/apiError'
@@ -241,7 +245,7 @@ import { moderationOptions, eventModeration } from '@/utils/eventModeration'
 import { ref, computed, onMounted, inject, watch, h } from 'vue';
 import { useDataStore, baseUrl } from '@/stores/counter';
 import {
-  NAlert, NDataTable, NModal, NForm, NFormItem, NFormItemGi, NGrid, NInput, NDatePicker, NCard,
+  NAlert, NModal, NForm, NFormItem, NFormItemGi, NGrid, NInput, NDatePicker, NCard,
   NSelect, NButton, NSpace, NTag, NTabs, NTabPane, NUpload, NUploadDragger, useMessage, useDialog, NRadioGroup, NRadio, NInputNumber
 } from 'naive-ui';
 import BaseButton from '@/components/ui/button/BaseButton.vue';
@@ -449,6 +453,7 @@ const rowProps = (row) => ({
   }
 });
 
+const compact = inject('admin-compact');
 const addTrigger = inject('admin-add-event');
 watch(addTrigger, () => {
   isEdit.value = false;

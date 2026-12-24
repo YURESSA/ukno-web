@@ -3,7 +3,7 @@
     <n-space vertical size="large">
       <n-h2 style="margin: 0">Команда</n-h2>
 
-      <n-data-table
+      <AdminTable
         :columns="columns"
         :data="team"
         :loading="loading"
@@ -55,13 +55,14 @@
 </template>
 
 <script setup>
+import AdminTable from '../AdminTable.vue';
 import DOMPurify from 'dompurify'
 import { useAdminValidation } from '@/composables/useAdminValidation'
 import { getApiErrorMessage } from '@/utils/apiError'
 import { ref, onMounted, h, inject, watch, computed } from 'vue'
 import { baseUrl, useDataStore } from '@/stores/counter'
 import {
-  NButton, useMessage, NSpace, NH2, NDataTable,
+  NButton, useMessage, NSpace, NH2,
   NModal, NForm, NFormItem, NInput, NUpload, NImage, useDialog
 } from 'naive-ui'
 import Editor from '@/components/ui/Editor.vue'
